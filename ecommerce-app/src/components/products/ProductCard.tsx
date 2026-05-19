@@ -47,11 +47,11 @@ export default function ProductCard({ product, index = 0 }: Props) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.05 }}
       whileHover={{ y: -4 }}
-      className="card group relative overflow-hidden"
+      className="card group relative overflow-hidden flex flex-col h-full"
     >
-      <Link href={`/products/${product.id}`}>
-        {/* Image */}
-        <div className="relative aspect-square bg-zinc-800 overflow-hidden">
+      {/* Image Container */}
+      <div className="relative aspect-square bg-zinc-800 overflow-hidden shrink-0">
+        <Link href={`/products/${product.id}`} className="block w-full h-full">
           {!imgError ? (
             <img
               src={product.image}
@@ -62,61 +62,65 @@ export default function ProductCard({ product, index = 0 }: Props) {
           ) : (
             <div className="w-full h-full flex items-center justify-center text-zinc-600 text-5xl">📦</div>
           )}
+        </Link>
 
-          {/* Badges */}
-          <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-            {product.badge && (
-              <span className={`badge border ${badgeColors[product.badge] || 'bg-zinc-500/20 text-zinc-400'}`}>
-                {product.badge}
-              </span>
-            )}
-            {discount > 0 && (
-              <span className="badge bg-rose-500 text-white text-[10px]">-{discount}%</span>
-            )}
-            {product.stock < 10 && product.stock > 0 && (
-              <span className="badge bg-orange-500/20 text-orange-400 border border-orange-500/30">Low Stock</span>
-            )}
-          </div>
-
-          {/* Actions overlay */}
-          <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0">
-            <motion.button
-              whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-              onClick={handleWishlist}
-              className={`w-8 h-8 rounded-lg glass flex items-center justify-center transition-all ${isWishlisted ? 'text-rose-400 bg-rose-500/20' : 'text-zinc-400 hover:text-rose-400'}`}
-            >
-              <FiHeart className={`text-sm ${isWishlisted ? 'fill-current' : ''}`} />
-            </motion.button>
-            <Link href={`/products/${product.id}`}>
-              <motion.div
-                whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-                className="w-8 h-8 rounded-lg glass flex items-center justify-center text-zinc-400 hover:text-cyan-400 transition-all"
-              >
-                <FiEye className="text-sm" />
-              </motion.div>
-            </Link>
-          </div>
-
-          {/* Add to cart overlay */}
-          <div className="absolute inset-x-0 bottom-0 p-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-            <button
-              onClick={handleAddToCart}
-              disabled={product.stock === 0}
-              className={`w-full btn-primary justify-center text-xs py-2.5 ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
-            >
-              <FiShoppingCart className="text-sm" />
-              {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
-            </button>
-          </div>
+        {/* Badges - positioned relative to image container, outside Link */}
+        <div className="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none">
+          {product.badge && (
+            <span className={`badge border ${badgeColors[product.badge] || 'bg-zinc-500/20 text-zinc-400'}`}>
+              {product.badge}
+            </span>
+          )}
+          {discount > 0 && (
+            <span className="badge bg-rose-500 text-white text-[10px]">-{discount}%</span>
+          )}
+          {product.stock < 10 && product.stock > 0 && (
+            <span className="badge bg-orange-500/20 text-orange-400 border border-orange-500/30">Low Stock</span>
+          )}
         </div>
 
-        {/* Info */}
-        <div className="p-4">
+        {/* Actions overlay - positioned absolute relative to image container, outside Link */}
+        <div className="absolute top-3 right-3 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-4 group-hover:translate-x-0 z-10">
+          <motion.button
+            whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+            onClick={handleWishlist}
+            className={`w-8 h-8 rounded-lg glass flex items-center justify-center transition-all ${isWishlisted ? 'text-rose-400 bg-rose-500/20' : 'text-zinc-400 hover:text-rose-400'}`}
+          >
+            <FiHeart className={`text-sm ${isWishlisted ? 'fill-current' : ''}`} />
+          </motion.button>
+          <Link href={`/products/${product.id}`}>
+            <motion.div
+              whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+              className="w-8 h-8 rounded-lg glass flex items-center justify-center text-zinc-400 hover:text-cyan-400 transition-all"
+            >
+              <FiEye className="text-sm" />
+            </motion.div>
+          </Link>
+        </div>
+
+        {/* Add to cart overlay - positioned absolute relative to image container, outside Link */}
+        <div className="absolute inset-x-0 bottom-0 p-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0 z-10">
+          <button
+            onClick={handleAddToCart}
+            disabled={product.stock === 0}
+            className={`w-full btn-primary justify-center text-xs py-2.5 ${product.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+          >
+            <FiShoppingCart className="text-sm" />
+            {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
+          </button>
+        </div>
+      </div>
+
+      {/* Info Container */}
+      <div className="p-4 flex-1 flex flex-col justify-between">
+        <Link href={`/products/${product.id}`} className="block group/title">
           <p className="text-xs text-zinc-500 mb-1 capitalize">{product.category}</p>
-          <h3 className="text-sm font-medium text-white line-clamp-2 mb-2 group-hover:text-purple-300 transition-colors leading-snug">
+          <h3 className="text-sm font-medium text-white line-clamp-2 mb-2 group-hover/title:text-purple-300 transition-colors leading-snug">
             {product.title}
           </h3>
+        </Link>
 
+        <div>
           {/* Rating */}
           <div className="flex items-center gap-1.5 mb-3">
             <div className="flex items-center gap-0.5">
@@ -139,7 +143,7 @@ export default function ProductCard({ product, index = 0 }: Props) {
             )}
           </div>
         </div>
-      </Link>
+      </div>
     </motion.div>
   );
 }
